@@ -1,0 +1,25 @@
+name: build-slikenet
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  windows32:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -A Win32 -B build
+      - run: cmake --build build --config Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slikenet-windows-x86
+          path: build/Release/slikenet.dll
+  linux32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y g++-multilib
+      - run: chmod +x build_linux32.sh && ./build_linux32.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slikenet-linux-x86
+          path: slikenet.so
