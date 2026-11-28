@@ -7,19 +7,30 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -A Win32 -B build
-      - run: cmake --build build --config Release
+      - name: Unzip
+        run: Expand-Archive slikenet_plugin.zip -DestinationPath .
+      - name: Configure
+        working-directory: slikenet_plugin
+        run: cmake -A Win32 -B build
+      - name: Build
+        working-directory: slikenet_plugin
+        run: cmake --build build --config Release
       - uses: actions/upload-artifact@v4
         with:
           name: slikenet-windows-x86
-          path: build/Release/slikenet.dll
+          path: slikenet_plugin/build/Release/slikenet.dll
   linux32:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y g++-multilib
-      - run: chmod +x build_linux32.sh && ./build_linux32.sh
+      - name: Unzip
+        run: unzip -q slikenet_plugin.zip
+      - name: Install 32-bit toolchain
+        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+      - name: Build
+        working-directory: slikenet_plugin
+        run: chmod +x build_linux32.sh && ./build_linux32.sh
       - uses: actions/upload-artifact@v4
         with:
           name: slikenet-linux-x86
-          path: slikenet.so
+          path: slikenet_plugin/slikenet.so
